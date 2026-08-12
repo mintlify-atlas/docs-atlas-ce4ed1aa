@@ -1,47 +1,104 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get Started with PyBreaker in 5 Minutes"
+sidebarTitle: "Quickstart"
+description: "Learn how to protect your first integration point with PyBreaker's circuit breaker in under 5 minutes, from installation to handling open-circuit errors."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+This guide walks you through protecting your first integration point with PyBreaker. By the end you'll have a working circuit breaker that opens on repeated failures, short-circuits calls while open, and automatically attempts recovery after a timeout — all in a handful of lines of Python.
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+
+  <Step title="Install PyBreaker">
+    Install PyBreaker from PyPI:
 
     ```bash
-    npm install your-package
+    pip install pybreaker
     ```
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
 
-    ```bash
-    your-cli init
-    ```
-  </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
+  <Step title="Create a CircuitBreaker">
+    Instantiate a `CircuitBreaker` at **application scope** — as a module-level global or injected singleton. Do not create a new instance per request; the circuit breaker must persist across calls to accumulate failure counts and track state.
 
-    ```bash
-    your-cli start
+    ```python
+    import pybreaker
+
+    # Protects database integration points
+    # Opens after 5 consecutive failures, resets after 60 seconds
+    db_breaker = pybreaker.CircuitBreaker(fail_max=5, reset_timeout=60)
+    ```
+
+    - **`fail_max`** — number of consecutive failures required to open the circuit.
+    - **`reset_timeout`** — seconds to wait in the open state before allowing a trial call (half-open).
+  </Step>
+
+  <Step title="Protect a Function with the Decorator">
+    Apply the circuit breaker as a decorator. The wrapped function behaves exactly as before when the circuit is closed — the breaker is completely transparent during normal operation.
+
+    ```python
+    @db_breaker
+    def get_user(user_id):
+        # This call is now protected by the circuit breaker
+        return db.query("SELECT * FROM users WHERE id = %s", user_id)
+
+    # Call it normally — the circuit breaker is transparent when healthy
+    user = get_user(42)
     ```
   </Step>
+
+  <Step title="Handle Circuit Open Errors">
+    When the circuit opens (after `fail_max` consecutive failures), any call to the protected function immediately raises `CircuitBreakerError` — **without** executing the underlying function. Catch this exception separately from real errors so you can serve a fallback.
+
+    ```python
+    from pybreaker import CircuitBreakerError
+
+    try:
+        user = get_user(42)
+    except CircuitBreakerError:
+        # Circuit is open — serve from cache or return a default
+        user = cache.get_user(42)
+    except Exception as e:
+        # Actual error from the guarded function
+        raise
+    ```
+  </Step>
+
+  <Step title="Check Circuit State">
+    Inspect the circuit breaker at any time to understand its current condition:
+
+    ```python
+    # Inspect current state
+    print(db_breaker.current_state)   # 'closed', 'open', or 'half-open'
+    print(db_breaker.fail_counter)    # consecutive failures so far
+    ```
+
+    The `current_state` property reads directly from the underlying storage (memory or Redis), always reflecting the true state even when multiple instances share storage.
+  </Step>
+
 </Steps>
 
-<Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
+## Alternative Usage Patterns
 
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
+The decorator isn't the only way to use PyBreaker. Two additional patterns give you more control when you can't or don't want to decorate a function.
+
+**Direct call** — invoke any callable through the breaker without modifying it:
+
+```python
+db_breaker.call(get_user, 42)
+```
+
+**Context manager** — wrap an inline block of code rather than a named function:
+
+```python
+with db_breaker.calling():
+    user = db.query("SELECT * FROM users WHERE id = %s", 42)
+```
+
+All three patterns — decorator, `call()`, and context manager — enforce the same circuit breaker logic and update the same state.
+
+<Note>
+  Want to understand exactly how the closed → open → half-open transitions work, how `success_threshold` affects recovery, and how excluded exceptions let you filter out business errors? See the Core Concepts section for a deep dive into circuit breaker states and behavior.
+</Note>
+
+<Tip>
+  Add a `CircuitBreakerListener` to your breaker and implement the `state_change` method to log every transition. This gives you immediate visibility into when circuits open and close — invaluable for debugging production incidents and tuning your `fail_max` and `reset_timeout` values.
 </Tip>

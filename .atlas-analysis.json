@@ -1,0 +1,118 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "PyBreaker",
+  "projectDescription": "A Python implementation of the Circuit Breaker pattern that protects integration points from cascading failures by wrapping dangerous operations with a component that can short-circuit calls when the system is unhealthy.",
+  "theme": "luma",
+  "primaryColor": "#fbde58",
+  "lightColor": "#d0d6d4",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/circuit-breaker-pattern",
+              "concepts/states",
+              "concepts/failure-detection"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/decorators-and-context-managers",
+              "guides/event-listeners",
+              "guides/excluding-exceptions",
+              "guides/redis-storage",
+              "guides/tornado-async",
+              "guides/monitoring-and-management"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Classes",
+            "pages": [
+              "api/circuit-breaker",
+              "api/circuit-breaker-listener",
+              "api/storage",
+              "api/exceptions"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Changelog",
+        "groups": [
+          {
+            "group": "Releases",
+            "pages": [
+              "changelog"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Configurable failure threshold (fail_max) and reset timeout",
+    "Configurable success threshold for half-open to closed transition",
+    "Three circuit states: closed, open, and half-open",
+    "Decorator, direct call, and context manager usage patterns",
+    "Event listeners via CircuitBreakerListener for monitoring hooks",
+    "Configurable excluded exceptions (business vs system errors)",
+    "Optional Redis-backed distributed state storage",
+    "Optional Tornado async/coroutine support",
+    "Generator function support",
+    "Thread-safe implementation using RLock",
+    "Fully type-annotated with py.typed marker"
+  ],
+  "publicApiSurface": [
+    "CircuitBreaker(fail_max, reset_timeout, success_threshold, exclude, listeners, state_storage, name, throw_new_error_on_trip)",
+    "CircuitBreaker.call(func, *args, **kwargs)",
+    "CircuitBreaker.call_async(func, *args, **kwargs)",
+    "CircuitBreaker.calling() -> context manager",
+    "CircuitBreaker.open()",
+    "CircuitBreaker.half_open()",
+    "CircuitBreaker.close()",
+    "CircuitBreaker.fail_counter",
+    "CircuitBreaker.success_counter",
+    "CircuitBreaker.fail_max",
+    "CircuitBreaker.reset_timeout",
+    "CircuitBreaker.success_threshold",
+    "CircuitBreaker.current_state",
+    "CircuitBreaker.name",
+    "CircuitBreaker.listeners",
+    "CircuitBreaker.add_listener(listener)",
+    "CircuitBreaker.add_listeners(*listeners)",
+    "CircuitBreaker.remove_listener(listener)",
+    "CircuitBreaker.excluded_exceptions",
+    "CircuitBreaker.add_excluded_exception(exception)",
+    "CircuitBreaker.add_excluded_exceptions(*exceptions)",
+    "CircuitBreaker.remove_excluded_exception(exception)",
+    "CircuitBreaker.is_system_error(exception)",
+    "CircuitBreakerListener.before_call(cb, func, *args, **kwargs)",
+    "CircuitBreakerListener.failure(cb, exc)",
+    "CircuitBreakerListener.success(cb)",
+    "CircuitBreakerListener.state_change(cb, old_state, new_state)",
+    "CircuitMemoryStorage(state)",
+    "CircuitRedisStorage(state, redis_object, namespace, fallback_circuit_state, cluster_mode)",
+    "CircuitBreakerError",
+    "STATE_OPEN",
+    "STATE_CLOSED",
+    "STATE_HALF_OPEN"
+  ]
+}

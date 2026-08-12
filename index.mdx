@@ -1,20 +1,88 @@
 ---
-title: "Introduction"
-description: "Welcome to your project"
+title: "PyBreaker: Circuit Breaker Pattern for Python"
+sidebarTitle: "Home"
+description: "PyBreaker is a thread-safe Python library implementing the Circuit Breaker pattern — protect your integration points from cascading failures."
 ---
 
-Write a short description of your product here. What it does, who it's for, and what they can accomplish with it.
+PyBreaker brings the Circuit Breaker pattern to Python, letting you wrap any integration point — database calls, HTTP requests, queue operations — with a component that automatically stops forwarding calls when the downstream system is unhealthy. When the system recovers, PyBreaker seamlessly re-enables traffic.
 
-<Tip>
-  Ready to make this your own? Start by editing this page. Update your `docs.json` file to customize your site. Then fill out the [Quickstart](/quickstart) page.
-</Tip>
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="bolt" href="/quickstart">
+    Protect your first integration point in under 5 minutes
+  </Card>
+  <Card title="Core Concepts" icon="book-open" href="/concepts/circuit-breaker-pattern">
+    Understand states, thresholds, and how the breaker works
+  </Card>
+  <Card title="API Reference" icon="code" href="/api/circuit-breaker">
+    Full reference for CircuitBreaker and all public classes
+  </Card>
+  <Card title="Guides" icon="map" href="/guides/decorators-and-context-managers">
+    Decorators, listeners, Redis storage, async support, and more
+  </Card>
+</CardGroup>
 
-<Card title="Quickstart" icon="rocket" href="/quickstart">
-  This card links to the quickstart page in your project.
-</Card>
-<Card title="Components" icon="puzzle-piece" href="https://mintlify.com/docs/components">
-  Add cards, callouts, steps, tabs, and more to design and structure your pages.
-</Card>
-<Card title="Settings" icon="gear" href="https://mintlify.com/docs/organize/settings">
-  Set your site name, branding, and navigation in the `docs.json` file.
-</Card>
+## Why PyBreaker?
+
+In distributed systems, a slow or failing dependency can exhaust thread pools and connection resources, eventually taking down the entire application. PyBreaker implements the Circuit Breaker pattern described in Michael T. Nygard's *Release It!* to prevent this class of failure.
+
+<CardGroup cols={3}>
+  <Card title="Thread-Safe" icon="lock">
+    Built on Python's `threading.RLock` — safe to use across threads and concurrent requests
+  </Card>
+  <Card title="Flexible Usage" icon="puzzle-piece">
+    Use as a decorator, call directly, or use the `with` context manager — whatever fits your code style
+  </Card>
+  <Card title="Redis Backing" icon="database">
+    Distribute circuit breaker state across multiple processes or nodes with optional Redis storage
+  </Card>
+  <Card title="Event Listeners" icon="bell">
+    Hook into state changes, failures, and successes with `CircuitBreakerListener`
+  </Card>
+  <Card title="Smart Exceptions" icon="triangle-exclamation">
+    Exclude business exceptions so only real system errors count against the failure threshold
+  </Card>
+  <Card title="Fully Typed" icon="check">
+    Ships with complete type annotations and a `py.typed` marker for mypy and pyright
+  </Card>
+</CardGroup>
+
+## How It Works
+
+<Steps>
+  <Step title="Install PyBreaker">
+    ```bash
+    pip install pybreaker
+    ```
+  </Step>
+  <Step title="Create a circuit breaker">
+    Instantiate `CircuitBreaker` once, at application scope, for each integration point you want to protect.
+    ```python
+    import pybreaker
+
+    db_breaker = pybreaker.CircuitBreaker(fail_max=5, reset_timeout=60)
+    ```
+  </Step>
+  <Step title="Wrap your integration calls">
+    Use the decorator syntax or call your function through `cb.call()`.
+    ```python
+    @db_breaker
+    def get_user(user_id):
+        return db.query("SELECT * FROM users WHERE id = %s", user_id)
+    ```
+  </Step>
+  <Step title="Handle open-circuit errors">
+    When the circuit opens, calls raise `CircuitBreakerError`. Catch it to serve a fallback response.
+    ```python
+    from pybreaker import CircuitBreakerError
+
+    try:
+        user = get_user(user_id)
+    except CircuitBreakerError:
+        user = get_cached_user(user_id)
+    ```
+  </Step>
+</Steps>
+
+<Note>
+  PyBreaker requires Python 3.10 or later. Redis and Tornado integrations are optional extras.
+</Note>

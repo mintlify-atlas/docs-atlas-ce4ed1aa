@@ -1,0 +1,124 @@
+---
+title: "CircuitBreakerListener Class API Reference"
+sidebarTitle: "CircuitBreakerListener"
+description: "API reference for CircuitBreakerListener — the base class for event hooks that receive callbacks on state changes, failures, successes, and pre-call events."
+---
+
+`CircuitBreakerListener` is the base class for event hooks that observe a
+[`CircuitBreaker`](/api/circuit-breaker) instance's activity. Subclass it and
+override only the methods you need — the base class provides no-op
+implementations for all callbacks, so unimplemented methods are silently
+ignored. Multiple listeners can be registered on a single breaker and all are
+notified for every event.
+
+---
+
+## Callbacks
+
+### `before_call(cb, func, *args, **kwargs) → None`
+
+Called immediately **before** the circuit breaker `cb` attempts to invoke
+`func`. Use this hook for pre-call logging, distributed tracing spans, or
+metrics timers.
+
+<ParamField path="cb" type="CircuitBreaker">
+  The circuit breaker instance that is about to make the call.
+</ParamField>
+
+<ParamField path="func" type="Callable">
+  The function that is about to be called.
+</ParamField>
+
+<ParamField path="*args, **kwargs" type="Any">
+  The positional and keyword arguments that will be forwarded to `func`.
+</ParamField>
+
+---
+
+### `failure(cb, exc) → None`
+
+Called when a function invocation raises an exception that is **not** in the
+breaker's exclusion list (i.e., `cb.is_system_error(exc)` returns `True`).
+This callback fires before the state transition logic runs, so it is called
+regardless of whether the failure actually trips the breaker.
+
+<ParamField path="cb" type="CircuitBreaker">
+  The circuit breaker instance that recorded the failure.
+</ParamField>
+
+<ParamField path="exc" type="BaseException">
+  The exception that was raised by the guarded function.
+</ParamField>
+
+---
+
+### `success(cb) → None`
+
+Called when a guarded function invocation **completes without raising** a
+system error. This includes calls where an excluded exception is raised — the
+breaker treats those as successes for counter purposes.
+
+<ParamField path="cb" type="CircuitBreaker">
+  The circuit breaker instance that recorded the success.
+</ParamField>
+
+---
+
+### `state_change(cb, old_state, new_state) → None`
+
+Called whenever the circuit breaker transitions to a new state. This happens
+when the breaker opens after hitting `fail_max`, enters `half-open` after the
+reset timeout, or closes after reaching `success_threshold`.
+
+<ParamField path="cb" type="CircuitBreaker">
+  The circuit breaker instance whose state changed.
+</ParamField>
+
+<ParamField path="old_state" type="CircuitBreakerState | None">
+  The previous state object. May be `None` on the very first state
+  notification after the listener is attached, when no prior state exists in
+  the listener's context.
+</ParamField>
+
+<ParamField path="new_state" type="CircuitBreakerState">
+  The newly entered state object. The `name` attribute returns the
+  human-readable state string (`'closed'`, `'open'`, or `'half-open'`).
+</ParamField>
+
+---
+
+## Example Implementation
+
+```python
+import logging
+import pybreaker
+
+class LoggingListener(pybreaker.CircuitBreakerListener):
+    """Logs all circuit breaker events."""
+
+    def before_call(self, cb, func, *args, **kwargs):
+        logging.debug("[%s] Calling %s", cb.name, func.__name__)
+
+    def failure(self, cb, exc):
+        logging.warning("[%s] Failure: %s", cb.name, exc)
+
+    def success(self, cb):
+        logging.debug("[%s] Success", cb.name)
+
+    def state_change(self, cb, old_state, new_state):
+        logging.info(
+            "[%s] State change: %s -> %s",
+            cb.name,
+            old_state.name if old_state else None,
+            new_state.name,
+        )
+```
+
+---
+
+## Registering Listeners
+
+Listeners can be attached at construction time via the `listeners` parameter,
+or dynamically at runtime using `add_listener` / `add_listeners`. See the
+[Event Listeners guide](/guides/event-listeners) for full usage examples and
+patterns.
