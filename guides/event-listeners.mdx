@@ -1,7 +1,7 @@
 ---
-title: "Monitoring Circuit Breaker Events with Listeners"
+title: "Monitoring Events with CircuitBreakerListener in PyBreaker"
 sidebarTitle: "Event Listeners"
-description: "Attach CircuitBreakerListener subclasses to receive callbacks for state changes, failures, successes, and pre-call events — without subclassing CircuitBreaker itself."
+description: "Attach CircuitBreakerListener subclasses to receive callbacks for state changes, failures, successes, and pre-call events in PyBreaker."
 ---
 
 PyBreaker's listener system lets you hook into circuit breaker lifecycle events without modifying `CircuitBreaker` itself. Attach one or more `CircuitBreakerListener` subclasses to receive callbacks whenever a call is attempted, succeeds, fails, or causes a state transition. This is the recommended way to integrate circuit breaker telemetry with logging frameworks, metrics systems, and alerting pipelines.

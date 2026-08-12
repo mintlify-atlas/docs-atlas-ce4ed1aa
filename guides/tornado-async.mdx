@@ -1,7 +1,7 @@
 ---
-title: "Async Circuit Breaker Support with Tornado"
+title: "Async Circuit Breaker Support for Tornado Coroutines"
 sidebarTitle: "Tornado Async"
-description: "PyBreaker optionally supports Tornado coroutines via call_async() and the __pybreaker_call_async decorator flag for protecting asynchronous integration points."
+description: "PyBreaker supports Tornado coroutines via call_async() and the __pybreaker_call_async flag, protecting async integration points with circuit breakers."
 ---
 
 PyBreaker includes optional support for Tornado coroutines, allowing you to protect async integration points with the same circuit breaker semantics as synchronous code. When Tornado is installed, `CircuitBreaker` gains the ability to wrap `@gen.coroutine` functions and propagate circuit state correctly through the coroutine lifecycle.

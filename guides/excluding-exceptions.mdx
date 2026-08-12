@@ -1,7 +1,7 @@
 ---
 title: "Excluding Business Exceptions from Failure Counting"
 sidebarTitle: "Excluding Exceptions"
-description: "Configure PyBreaker to ignore business logic exceptions like validation errors so only real system failures count against the failure threshold and trip the circuit."
+description: "Configure PyBreaker to ignore business logic exceptions so only real system failures count against the failure threshold and trip the circuit."
 ---
 
 Not every exception your code raises signals that a downstream system is failing. Business logic exceptions — such as `CustomerNotFound`, `ValidationError`, or `PermissionDenied` — indicate application-level issues, not infrastructure problems. If these are counted as failures, the circuit can trip even when the underlying service is perfectly healthy, causing unnecessary outages.

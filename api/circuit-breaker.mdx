@@ -1,7 +1,7 @@
 ---
-title: "CircuitBreaker Class API Reference"
+title: "PyBreaker CircuitBreaker Class — Full API Reference"
 sidebarTitle: "CircuitBreaker"
-description: "Complete API reference for the CircuitBreaker class: constructor parameters, properties, methods, and usage as a decorator, direct call, and context manager."
+description: "Complete API reference for CircuitBreaker: constructor, properties, state management, listener and exception management methods, and decorator usage."
 ---
 
 `CircuitBreaker` is the core class of PyBreaker. It wraps dangerous operations — typically integration points such as database calls or external API requests — with a component that can short-circuit calls when the downstream system is unhealthy. The breaker transitions between three states (`closed`, `open`, and `half-open`) based on observed failure and success counts.
@@ -281,9 +281,15 @@ if db_breaker.is_system_error(exc):
 
 ---
 
-## Decorator Usage
+## `__call__(*call_args, **call_kwargs) → Callable`
 
-`CircuitBreaker` instances are callable and can be used directly as decorators:
+`CircuitBreaker` instances are callable, which makes them usable directly as
+function decorators. Invoking the breaker object wraps the decorated function
+so that every call is routed through the circuit breaker's state logic.
+
+Optionally accepts the keyword argument `__pybreaker_call_async=True` to wrap
+a [Tornado](https://www.tornadoweb.org/) coroutine instead of a regular
+function.
 
 ```python
 @db_breaker

@@ -1,7 +1,7 @@
 ---
-title: "Distributed Circuit Breaker State with Redis"
+title: "Distributed Circuit Breaker State with Redis Storage"
 sidebarTitle: "Redis Storage"
-description: "Use CircuitRedisStorage to share circuit breaker state across multiple processes or application instances, enabling coordinated circuit breaking in distributed deployments."
+description: "Use CircuitRedisStorage to share circuit breaker state across multiple processes or instances, enabling coordinated circuit breaking at scale."
 ---
 
 By default, PyBreaker stores circuit breaker state in local memory via `CircuitMemoryStorage`. This means every process or application instance maintains its own independent circuit state — one instance can have an open circuit while another runs normally. For multi-process or multi-instance deployments (e.g., multiple web workers, containerised services, or horizontally scaled APIs), use `CircuitRedisStorage` to share state across all instances so they act as a single coordinated circuit breaker.

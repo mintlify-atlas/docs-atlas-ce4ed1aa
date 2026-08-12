@@ -1,7 +1,7 @@
 ---
-title: "PyBreaker: Python Circuit Breaker Pattern Library"
+title: "PyBreaker: Python Circuit Breaker Library Overview"
 sidebarTitle: "Introduction"
-description: "PyBreaker is a thread-safe Python library implementing the Circuit Breaker pattern to protect integration points from cascading failures in distributed systems."
+description: "PyBreaker is a thread-safe Python Circuit Breaker library that short-circuits failing integrations, preventing cascading failures in distributed systems."
 ---
 
 PyBreaker is a pure-Python, thread-safe implementation of the **Circuit Breaker** pattern, as described by Michael T. Nygard in his book [*Release It!*](https://pragprog.com/titles/mnee2/release-it-second-edition/). It wraps dangerous integration points — database calls, HTTP requests, third-party APIs — with a component that can automatically short-circuit calls when the downstream system is unhealthy, preventing cascading failures from bringing down your entire application.
@@ -54,7 +54,7 @@ This gives the failing subsystem time to recover while protecting the rest of yo
 
 ## Project Information
 
-PyBreaker requires **Python 3.10 or later** and is released under the **BSD-3-Clause** license. It has no required dependencies — Redis and Tornado support are both optional extras.
+PyBreaker requires **Python 3.9 or later** and is released under the **BSD-3-Clause** license. It has no required dependencies — Redis and Tornado support are both optional extras.
 
 - **PyPI:** `pip install pybreaker`
 - **GitHub:** [https://github.com/danielfm/pybreaker](https://github.com/danielfm/pybreaker)

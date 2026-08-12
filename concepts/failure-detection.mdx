@@ -1,7 +1,7 @@
 ---
-title: "How PyBreaker Detects and Counts Failures"
+title: "Understanding PyBreaker Failure Detection and Counting"
 sidebarTitle: "Failure Detection"
-description: "PyBreaker distinguishes system errors from business exceptions, counts consecutive failures against the threshold, and resets the counter on any successful call."
+description: "Learn how PyBreaker detects system errors, counts consecutive failures, and resets counters to protect services from cascading failures."
 ---
 
 Not all exceptions are equal. A `TimeoutError` talking to your database is a signal that something is wrong with your infrastructure and the circuit breaker should respond. A `ValueError` raised because a caller passed bad input is a programming or user error — it says nothing about whether the downstream service is healthy, and tripping the circuit in response would be wrong. PyBreaker is designed around this distinction: it separates **system errors** from **business exceptions** and only counts the former toward the failure threshold.

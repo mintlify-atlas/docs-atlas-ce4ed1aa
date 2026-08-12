@@ -1,7 +1,7 @@
 ---
-title: "What Is the Circuit Breaker Pattern?"
+title: "PyBreaker and the Circuit Breaker Pattern Explained"
 sidebarTitle: "Circuit Breaker Pattern"
-description: "The Circuit Breaker pattern prevents cascading failures in distributed systems by short-circuiting calls to unhealthy dependencies. Inspired by Michael T. Nygard's Release It!"
+description: "Learn how the Circuit Breaker pattern stops cascading failures in distributed systems using PyBreaker, a pure-Python implementation."
 ---
 
 In a distributed system, your application constantly reaches out to things it doesn't fully control — databases, message queues, third-party APIs, microservices. When one of those dependencies starts failing or slowing down, calls pile up: threads block waiting for responses that never arrive, connection pools fill to capacity, and memory climbs. What started as a problem in one downstream service cascades upward until the calling service becomes unresponsive too. The Circuit Breaker pattern exists to stop that cascade before it starts.

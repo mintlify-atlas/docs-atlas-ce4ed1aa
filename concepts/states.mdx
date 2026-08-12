@@ -65,9 +65,9 @@ except pybreaker.CircuitBreakerError:
 Half-open is the trial state. After the reset timeout expires, PyBreaker cautiously allows calls through again to test whether the downstream service has recovered.
 
 **Behavior:**
-- A single **trial call** is allowed through.
-- If the trial call **succeeds**: the success counter increments. Once `success_counter >= success_threshold`, the circuit **closes**.
-- If the trial call **fails**: the circuit immediately **opens** again and the reset timeout restarts.
+- Calls are allowed through to the guarded function as **trial calls**.
+- On each **successful** trial call, the success counter increments by 1. Once `success_counter >= success_threshold`, the circuit **closes**.
+- On a **failed** trial call, the circuit immediately **opens** again and the reset timeout restarts.
 - This prevents your code from hammering a service that is still recovering — traffic only resumes fully once the service has demonstrated it can handle requests successfully.
 
 ```python
